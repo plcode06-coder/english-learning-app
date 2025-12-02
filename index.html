@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn English - למד אנגלית</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .nav-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 30px;
+            background: #f8f9fa;
+            justify-content: center;
+        }
+
+        .chapter-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            min-width: 200px;
+            font-weight: bold;
+        }
+
+        .chapter-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .chapter-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .content-area {
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        .exercise-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .exercise-title {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .exercise-subtitle {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .letter-grid, .word-grid, .match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .letter-card, .word-card {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .letter-card:hover, .word-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            border-color: #f5576c;
+        }
+
+        .letter-card.selected, .word-card.selected {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-color: #f5576c;
+        }
+
+        .letter-card.correct, .word-card.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .letter-card.incorrect, .word-card.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .letter-large {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .letter-small {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .word-large {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .word-translation {
+            font-size: 1em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .audio-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .audio-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .match-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .match-item {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .match-item:hover {
+            transform: scale(1.05);
+            border-color: #f5576c;
+        }
+
+        .match-item.selected {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .match-item.matched {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+            pointer-events: none;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .feedback.success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .feedback.error {
+            background: #f44336;
+            color: white;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            height: 100%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .color-box {
+            width: 100%;
+            height: 100px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 3px solid #333;
+        }
+
+        .reading-word {
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reading-word:hover {
+            background: #f8f9fa;
+            transform: scale(1.05);
+        }
+
+        .hebrew-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .hebrew-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .hebrew-toggle.hidden {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+
+        .hebrew-text {
+            transition: opacity 0.3s;
+        }
+
+        .hebrew-text.hide {
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .match-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 1.6em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+            
+            .chapter-btn {
+                min-width: 120px;
+                padding: 12px 15px;
+                font-size: 0.95em;
+            }
+
+            .nav-container {
+                padding: 15px;
+                gap: 10px;
+            }
+
+            .content-area {
+                padding: 20px 15px;
+            }
+
+            .exercise-container {
+                padding: 20px 15px;
+            }
+
+            .exercise-title {
+                font-size: 1.4em;
+            }
+
+            .exercise-subtitle {
+                font-size: 1em;
+            }
+
+            .letter-grid, .word-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 15px;
+            }
+
+            .letter-card, .word-card {
+                padding: 20px 10px;
+            }
+
+            .letter-large {
+                font-size: 3em;
+            }
+
+            .word-large {
+                font-size: 1.5em;
+            }
+
+            .image-placeholder {
+                height: 100px;
+                font-size: 2.5em;
+            }
+
+            .match-item {
+                padding: 15px;
+                font-size: 1.1em;
+            }
+
+            .reading-word {
+                font-size: 2em;
+                padding: 20px;
+            }
+
+            .hebrew-toggle {
+                top: 10px;
+                left: 10px;
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+
+            .btn-primary, .btn-secondary {
+                padding: 12px 25px;
+                font-size: 1em;
+                margin: 5px;
+            }
+
+            .audio-btn {
+                padding: 8px 15px;
+                font-size: 0.9em;
+            }
+
+            .color-box {
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Data for exercises
+        const letters = [
+            { upper: 'A', lower: 'a', hebrew: 'אי', sound: 'אַ - כמו באבוקדו' },
+            { upper: 'G', lower: 'g', hebrew: 'ג׳י', sound: 'ג׳ - כמו בג׳ירפה' },
+            { upper: 'B', lower: 'b', hebrew: 'בי', sound: 'ב - כמו בבננה' },
+            { upper: 'T', lower: 't', hebrew: 'טי', sound: 'ט - כמו בטלפון' },
+            { upper: 'N', lower: 'n', hebrew: 'אן', sound: 'נ - כמו בניניה' }
+        ];
+
+        const vocabularyWords = {
+            'Gg': [
+                { word: 'gorilla', hebrew: 'גורילה', emoji: '🦍' },
+                { word: 'girl', hebrew: 'ילדה', emoji: '👧' },
+                { word: 'go', hebrew: 'ללכת', emoji: '🚶' },
+                { word: 'garden', hebrew: 'גן', emoji: '🌺' }
+            ],
+            'Aa': [
+                { word: 'avocado', hebrew: 'אבוקדו', emoji: '🥑' },
+                { word: 'aunt', hebrew: 'דודה', emoji: '👩' },
+                { word: 'alligator', hebrew: 'תנין', emoji: '🐊' },
+                { word: 'apple', hebrew: 'תפוח', emoji: '🍎' }
+            ],
+            'Bb': [
+                { word: 'boy', hebrew: 'ילד', emoji: '👦' },
+                { word: 'baby', hebrew: 'תינוק', emoji: '👶' },
+                { word: 'ball', hebrew: 'כדור', emoji: '⚽' },
+                { word: 'black', hebrew: 'שחור', emoji: '⬛' }
+            ],
+            'Nn': [
+                { word: 'numbers', hebrew: 'מספרים', emoji: '🔢' },
+                { word: 'ninja', hebrew: 'נינג׳ה', emoji: '🥷' },
+                { word: 'notebook', hebrew: 'מחברת', emoji: '📓' },
+                { word: 'night', hebrew: 'לילה', emoji: '🌙' }
+            ],
+            'Tt': [
+                { word: 'ten', hebrew: 'עשר', emoji: '🔟' },
+                { word: 'tiger', hebrew: 'נמר', emoji: '🐯' },
+                { word: 'tea', hebrew: 'תה', emoji: '🍵' },
+                { word: 'table', hebrew: 'שולחן', emoji: '🪑' }
+            ]
+        };
+
+        const colors = [
+            { name: 'red', hebrew: 'אדום', color: '#FF0000' },
+            { name: 'blue', hebrew: 'כחול', color: '#0000FF' },
+            { name: 'green', hebrew: 'ירוק', color: '#00FF00' },
+            { name: 'black', hebrew: 'שחור', color: '#000000' },
+            { name: 'white', hebrew: 'לבן', color: '#FFFFFF' },
+            { name: 'yellow', hebrew: 'צהוב', color: '#FFFF00' },
+            { name: 'orange', hebrew: 'כתום', color: '#FFA500' },
+            { name: 'brown', hebrew: 'חום', color: '#8B4513' }
+        ];
+
+        const schoolWords = [
+            { word: 'teacher', hebrew: 'מורה', emoji: '👨‍🏫' },
+            { word: 'student', hebrew: 'תלמיד', emoji: '👨‍🎓' },
+            { word: 'bag', hebrew: 'תיק', emoji: '🎒' },
+            { word: 'book', hebrew: 'ספר', emoji: '📕' },
+            { word: 'notebook', hebrew: 'מחברת', emoji: '📓' },
+            { word: 'desk', hebrew: 'שולחן', emoji: '🪑' },
+            { word: 'board', hebrew: 'לוח', emoji: '📋' },
+            { word: 'chair', hebrew: 'כסא', emoji: '🪑' }
+        ];
+
+        const familyWords = [
+            { word: 'Mom', hebrew: 'אמא', emoji: '👩' },
+            { word: 'Dad', hebrew: 'אבא', emoji: '👨' },
+            { word: 'sister', hebrew: 'אחות', emoji: '👧' },
+            { word: 'baby', hebrew: 'תינוק', emoji: '👶' },
+            { word: 'brother', hebrew: 'אח', emoji: '👦' },
+            { word: 'grandma', hebrew: 'סבא', emoji: '👵' },
+            { word: 'grandpa', hebrew: 'סבתא', emoji: '👴' }
+        ];
+
+        const actionWords = [
+            { word: 'write', hebrew: 'לכתוב', emoji: '✍️' },
+            { word: 'cut', hebrew: 'לחתוך', emoji: '✂️' },
+            { word: 'mix', hebrew: 'לערבב', emoji: '🥄' },
+            { word: 'open', hebrew: 'לפתוח', emoji: '🔓' },
+            { word: 'close', hebrew: 'לסגור', emoji: '🔒' },
+            { word: 'read', hebrew: 'לקרוא', emoji: '📖' },
+            { word: 'sick', hebrew: 'חולה', emoji: '🤒' }
+        ];
+
+        const partyWords = [
+            { word: 'gift', hebrew: 'מתנה', emoji: '🎁' },
+            { word: 'cupcake', hebrew: 'קאפקייק', emoji: '🧁' },
+            { word: 'party', hebrew: 'מסיבה', emoji: '🎉' },
+            { word: 'card', hebrew: 'כרטיס ברכה', emoji: '💌' },
+            { word: 'magic', hebrew: 'קסם', emoji: '🪄' },
+            { word: 'balloon', hebrew: 'בלון', emoji: '🎈' }
+        ];
+
+        const readingWords = ['bag', 'bat', 'ban', 'tan', 'tag', 'tab', 'gab', 'nat'];
+
+        function App() {
+            const [currentChapter, setCurrentChapter] = useState(null);
+            const [showHebrew, setShowHebrew] = useState(true);
+
+            const chapters = [
+                { id: 1, title: 'אותיות וצלילים', subtitle: 'Letter Sounds' },
+                { id: 2, title: 'אותיות גדולות וקטנות', subtitle: 'Upper & Lower Case' },
+                { id: 3, title: 'מילים עם אותיות', subtitle: 'Vocabulary Words' },
+                { id: 4, title: 'צבעים', subtitle: 'Colors' },
+                { id: 5, title: 'בית ספר', subtitle: 'School Words' },
+                { id: 6, title: 'משפחה', subtitle: 'Family' },
+                { id: 7, title: 'פעולות', subtitle: 'Actions' },
+                { id: 8, title: 'מסיבה', subtitle: 'Party Words' },
+                { id: 9, title: 'קריאה', subtitle: 'Reading' }
+            ];
+
+            const speakWord = (word, lang = 'en-US') => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(word);
+                    utterance.lang = lang;
+                    utterance.rate = 0.8;
+                    window.speechSynthesis.speak(utterance);
+                }
+            };
+
+            return (
+                <div className="app-container">
+                    <button 
+                        className={`hebrew-toggle ${!showHebrew ? 'hidden' : ''}`}
+                        onClick={() => setShowHebrew(!showHebrew)}
+                    >
+                        {showHebrew ? '🇮🇱 הסתר עברית' : '🇮🇱 הצג עברית'}
+                    </button>
+
+                    <div className="header">
+                        <h1>🌟 Learn English - למד אנגלית 🌟</h1>
+                        <p>אפליקציה לימודית לדוברי עברית</p>
+                    </div>
+
+                    <div className="nav-container">
+                        {chapters.map(chapter => (
+                            <button
+                                key={chapter.id}
+                                className={`chapter-btn ${currentChapter === chapter.id ? 'active' : ''}`}
+                                onClick={() => setCurrentChapter(chapter.id)}
+                            >
+                                פרק {chapter.id}: {chapter.title}
+                                <br />
+                                <small>{chapter.subtitle}</small>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="content-area">
+                        {currentChapter === null && (
+                            <div style={{textAlign: 'center', padding: '50px'}}>
+                                <h2 style={{fontSize: '2em', color: '#667eea', marginBottom: '20px'}}>
+                                    ברוכים הבאים! Welcome!
+                                </h2>
+                                <p style={{fontSize: '1.3em', color: '#666'}}>
+                                    בחרו פרק כדי להתחיל ללמוד
+                                </p>
+                                <p style={{fontSize: '1.3em', color: '#666'}}>
+                                    Choose a chapter to start learning
+                                </p>
+                            </div>
+                        )}
+                        
+                        {currentChapter === 1 && <Chapter1 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 2 && <Chapter2 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 3 && <Chapter3 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 4 && <Chapter4 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 5 && <Chapter5 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 6 && <Chapter6 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 7 && <Chapter7 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 8 && <Chapter8 speakWord={speakWord} showHebrew={showHebrew} />}
+                        {currentChapter === 9 && <Chapter9 speakWord={speakWord} showHebrew={showHebrew} />}
+                    </div>
+                </div>
+            );
+        }
+
+        // Chapter 1: Letter Sounds
+        function Chapter1({ speakWord, showHebrew }) {
+            const [selectedLetter, setSelectedLetter] = useState(null);
+
+            return (
+                <div className="exercise-container">
+                    <h2 className="exercise-title">פרק 1: זיהוי צלילי אותיות</h2>
+                    <p className="exercise-subtitle">לחצו על אות כדי לשמוע את הצליל שלה</p>
+                    
+                    <div className="letter-grid">
+                        {letters.slice(0, 4).map((letter, idx) => (
+                            <div
+                                key={idx}
+                                className={`letter-card ${selectedLetter === idx ? 'selected' : ''}`}
+                                onClick={() => {
+                                    setSelectedLetter(idx);
+                                    speakWord(letter.upper);
+                                }}
+                            >
+                                <div className="letter-large">{letter.upper}</div>
+                                <div className={`letter-small hebrew-text ${!showHebrew ? 'hide' : ''}`}>{letter.hebrew}</div>
+                                <div className={`letter-small hebrew-text ${!showHebrew ? 'hide' : ''}`}>{letter.sound}</div>
+                                <button 
+                                    className="audio-btn"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        speakWord(letter.upper);
+                                    }}
+                                >
+                                    🔊 שמע
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Chapter 2: Upper and Lower Case Matching
+        function Chapter2({ speakWord, showHebrew }) {
+            const [selected, setSelected] = useState({ upper: null, lower: null });
+            const [matched, setMatched] = useState([]);
+            const [feedback, setFeedback] = useState('');
+
+            const checkMatch = (upper, lower) => {
+                if (upper === lower) {
+                    setMatched([...matched, upper]);
+                    setFeedback('כל הכבוד! Excellent!');
+                    speakWord('correct');
+                    setTimeout(() => {
+                        setFeedback('');
+                        setSelected({ upper: null, lower: null });
+                    }, 1500);
+                } else {
+                    setFeedback('נסה שוב... Try again!');
+                    setTimeout(() => {
+                        setFeedback('');
+                        setSelected({ upper: null, lower: null });
+                    }, 1500);
+                }
+            };
+
+            useEffect(() => {
+                if (selected.upper !== null && selected.lower !== null) {
+                    checkMatch(selected.upper, selected.lower);
+                }
+            }, [selected]);
+
+            return (
+                <div className="exercise-container">
+                    <h2 className="exercise-title">פרק 2: התאמת אותיות גדולות וקטנות</h2>
+                    <p className="exercise-subtitle">התאימו בין אות גדולה לאות קטנה</p>
+                    
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width: `${(matched.length / 4) * 100}%`}}>
+                            {matched.length} / 4
+                        </div>
+                    </div>
+
+                    {feedback && (
+                        <div className={`feedback ${feedback.includes('כל הכבוד') ? 'success' : 'error'}`}>
+                            {feedback}
+                        </div>
+                    )}
+
+                    <div className="match-container">
+                        <div className="match-column">
+                            <h3 style={{textAlign: 'center', marginBottom: '20px'}}>אותיות גדולות</h3>
+                            {letters.slice(0, 4).map((letter, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`match-item ${selected.upper === idx ? 'selected' : ''} ${matched.includes(idx) ? 'matched' : ''}`}
+                                    onClick={() => !matched.includes(idx) && setSelected({...selected, upper: idx})}
+                                >
+                                    {letter.upper}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="match-column">
+                            <h3 style={{textAlign: 'center', marginBottom: '20px'}}>אותיות קטנות</h3>
+                            {[...letters.slice(0, 4)].sort(() => Math.random() - 0.5).map((letter, idx) => {
+                                const originalIdx = letters.slice(0, 4).findIndex(l => l.lower === letter.lower);
+                                return (
+                                    <div
+                                        key={idx}
+                                        className={`match-item ${selected.lower === originalIdx ? 'selected' : ''} ${matched.includes(originalIdx) ? 'matched' : ''}`}
+                                        onClick={() => !matched.includes(originalIdx) && setSelected({...selected, lower: originalIdx})}
+                                    >
+                                        {letter.lower}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Chapter 3: Vocabulary Words
+        function Chapter3({ speakWord, showHebrew }) {
+            const [currentLetter, setCurrentLetter] = useState('Gg');
+            const letterKeys = Object.keys(vocabularyWords);
+
+            return (
+                <div className="exercise-container">
+                    <h2 className="exercise-title">פרק 3: מילים באנגלית</h2>
+                    <p className="exercise-subtitle">לחצו על מילה כדי לשמוע את ההגייה</p>
+                    
+                    <div style={{textAlign: 'center', marginBottom: '30px'}}>
+                        {letterKeys.map(letter => (
+                            <button
+                                key={letter}
+                                className={currentLetter === letter ? 'btn-primary' : 'btn-secondary'}
+                                onClick={() => setCurrentLetter(letter)}
+                            >
+                                אות {letter}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="word-grid">
+                        {vocabularyWords[currentLetter].map((item, idx) => (
+                            <div
+                                key={idx}
+                                className="word-card"
+                                onClick={() => speakWord(item.word)}
+                            >
+                                <div className="image-placeholder">{item.emoji}</div>
+                                <div className="word-large">{item.word}</div>
+                                <div className={`word-translation hebrew-text ${!showHebrew ? 'hide' : ''}`}>{item.hebrew}</div>
+                                <button 
+                                    className="audio-btn"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        speakWord(item.word);
+                                    }}
+                                >
+                                    🔊 שמע
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Chapter 4: Colors
+        function Chapter4({ speakWord, showHebrew }) {
+            const [selected, setSelected] = useState({ color: null, name: null });
+            const [matched, setMatched] = useState([]);
+            const [feedback, setFeedback] = useState('');
+            const [shuffledNames] = useState([...colors].sort(() => Math.random() - 0.5));
+
+            const checkMatch = (colorIdx, nameIdx) => {
+                if (colors[colorIdx].name === shuffledNames[nameIdx].name) {
+                    setMatched([...matched, colorIdx]);
+                    setFeedback('כל הכבוד! Excellent!');
+                    speakWord('correct');
+                    setTimeout(() => {
+                        setFeedback('');
+                        setSelected({ color: null, name: null });
+                    }, 1500);
+                } else {
+                    setFeedback('נסה שוב... Try again!');
+                    setTimeout(() => {
+                        setFeedback('');
+                        setSelected({ color: null, name: null });
+                    }, 1500);
+                }
+            };
+
+            useEffect(() => {
+                if (selected.color !== null && selected.name !== null) {
+                    checkMatch(selected.color, selected.name);
+                }
+            }, [selected]);
+
+            return (
+                <div className="exercise-container">
+                    <h2 className="exercise-title">פרק 4: צבעים</h2>
+                    <p className="exercise-subtitle">התאימו בין הצבע לשם שלו באנגלית</p>
+                    
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width: `${(matched.length / colors.length) * 100}%`}}>
+                            {matched.length} / {colors.length}
+                        </div>
+                    </div>
+
+                    {feedback && (
+                        <div className={`feedback ${feedback.includes('כל הכבוד') ? 'success' : 'error'}`}>
+                            {feedback}
+                        </div>
+                    )}
+
+                    <div className="match-container">
+                        <div className="match-column">
+                            <h3 style={{textAlign: 'center', marginBottom: '20px'}}>צבעים</h3>
+                            {colors.map((color, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`match-item ${selected.color === idx ? 'selected' : ''} ${matched.includes(idx) ? 'matched' : ''}`}
+                                    onClick={() => !matched.includes(idx) && setSelected({...selected, color: idx})}
+                                    style={{padding: '0'}}
+                                >
+                                    <div 
+                                        className="color-box" 
+                                        style={{
+                                            backgroundColor: color.color,
+                                            border: color.name === 'white' ? '3px solid #333' : 'none',
+                                            margin: '0',
+                                            height: '80px',
+                                            borderRadius: '10px'
+                                        }}
+                                    ></div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="match-column">
+                            <h3 style={{textAlign: 'center', marginBottom: '20px'}}>שמות באנגלית</h3>
+                            {shuffledNames.map((color, idx) => {
+                                const originalIdx = colors.findIndex(c => c.name === color.name);
+                                return (
+                                    <div
+                                        key={idx}
+                                        className={`match-item ${selected.name === idx ? 'selected' : ''} ${matched.includes(originalIdx) ? 'matched' : ''}`}
+                                        onClick={() => {
+                                            if (!matched.includes(originalIdx)) {
+                                                setSelected({...selected, name: idx});
+                                                speakWord(color.name);
+                                            }
+                                        }}
+                                    >
+                                        {color.name}
+                                        <br />
+                                        <small className={`hebrew-text ${!showHebrew ? 'hide' : ''}`} style={{fontSize: '0.8em', opacity: 0.7}}>{color.hebrew}</small>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Chapter 5: School Words
+        function Chapter5({ speakWord, showHebrew }) {
+            return <VocabularyMatch 
+                title="פרק 5: מילים מבית הספר"
+                subtitle="התאימו בין המילה לתמונה המתאימה"
+                words={schoolWords}
+                speakWord={speakWord}
+                showHebrew={showHebrew}
+            />;
+        }
+
+        // Chapter 6: Family
+        function Chapter6({ speakWord, showHebrew }) {
+            return <VocabularyMatch 
+                title="פרק 6: בני משפחה"
+                subtitle="זהו את בני המשפחה באנגלית"
+                words={familyWords}
+                speakWord={speakWord}
+                showHebrew={showHebrew}
+            />;
+        }
+
+        // Chapter 7: Actions
+        function Chapter7({ speakWord, showHebrew }) {
+            return <VocabularyMatch 
+                title="פרק 7: פעולות"
+                subtitle="התאימו בין הפעולה לתמונה המתאימה"
+                words={actionWords}
+                speakWord={speakWord}
+                showHebrew={showHebrew}
+            />;
+        }
+
+        // Chapter 8: Party Words
+        function Chapter8({ speakWord, showHebrew }) {
+            return <VocabularyMatch 
+                title="פרק 8: מסיבה"
+                subtitle="מילים מעולם המסיבות"
+                words={partyWords}
+                speakWord={speakWord}
+                showHebrew={showHebrew}
+            />;
+        }
+
+        // Chapter 9: Reading
+        function Chapter9({ speakWord, showHebrew }) {
+            const [currentWord, setCurrentWord] = useState(0);
+
+            return (
+                <div className="exercise-container">
+                    <h2 className="exercise-title">פרק 9: קריאה</h2>
+                    <p className="exercise-subtitle">קראו את המילים הבאות בקול רם</p>
+                    
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width: `${((currentWord + 1) / readingWords.length) * 100}%`}}>
+                            {currentWord + 1} / {readingWords.length}
+                        </div>
+                    </div>
+
+                    <div className="reading-word" onClick={() => speakWord(readingWords[currentWord])}>
+                        {readingWords[currentWord]}
+                    </div>
+
+                    <div style={{textAlign: 'center', marginTop: '30px'}}>
+                        <button 
+                            className="btn-secondary"
+                            onClick={() => setCurrentWord(Math.max(0, currentWord - 1))}
+                            disabled={currentWord === 0}
+                        >
+                            ← הקודם
+                        </button>
+                        <button 
+                            className="audio-btn"
+                            style={{margin: '0 20px', padding: '15px 40px', fontSize: '1.1em'}}
+                            onClick={() => speakWord(readingWords[currentWord])}
+                        >
+                            🔊 שמע את המילה
+                        </button>
+                        <button 
+                            className="btn-secondary"
+                            onClick={() => setCurrentWord(Math.min(readingWords.length - 1, currentWord + 1))}
+                            disabled={currentWord === readingWords.length - 1}
+                        >
+                            הבא →
+                        </button>
+                    </div>
+
+                    <div style={{marginTop: '40px', padding: '20px', background: '#e3f2fd', borderRadius: '10px'}}>
+                        <h3 style={{color: '#1976d2', marginBottom: '15px'}}>טיפים לקריאה:</h3>
+                        <ul style={{textAlign: 'right', fontSize: '1.1em', lineHeight: '2'}}>
+                            <li>קראו כל מילה לאט ובבירור</li>
+                            <li>שימו לב לצלילים של כל אות</li>
+                            <li>נסו לקרוא כמה פעמים עד שזה יוצא בקלות</li>
+                            <li>תרגלו עם חבר או בן משפחה</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        // Reusable Vocabulary Matching Component
+        function VocabularyMatch({ title, subtitle, words, speakWord, showHebrew }) {
+            const [selected, setSelected] = useState({ word: null, image: null });
+            const [matched, setMatched] = useState([]);
+            const [feedback, setFeedback] = useState('');
+            const [shuffledImages] = useState([...words].sort(() => Math.random() - 0.5));
+
+            const checkMatch = (wordIdx, imageIdx) => {
+                if (words[wordIdx].word === shuffledImages[imageIdx].word) {
+                    setMatched([...matched, wordIdx]);
+                    setFeedback('כל הכבוד! Excellent!');
+                    speakWord('correct');
+                    setTimeout(() => {
+                        setFeedback('');
+                        setSelected({ word: null, image: null });
+                    }, 1500);
+                } else {
+                    setFeedback('נסה שוב... Try again!');
+                    setTimeout(() => {
+                        setFeedback('');
+                        setSelected({ word: null, image: null });
+                    }, 1500);
+                }
+            };
+
+            useEffect(() => {
+                if (selected.word !== null && selected.image !== null) {
+                    checkMatch(selected.word, selected.image);
+                }
+            }, [selected]);
+
+            return (
+                <div className="exercise-container">
+                    <h2 className="exercise-title">{title}</h2>
+                    <p className="exercise-subtitle">{subtitle}</p>
+                    
+                    <div className="progress-bar">
+                        <div className="progress-fill" style={{width: `${(matched.length / words.length) * 100}%`}}>
+                            {matched.length} / {words.length}
+                        </div>
+                    </div>
+
+                    {feedback && (
+                        <div className={`feedback ${feedback.includes('כל הכבוד') ? 'success' : 'error'}`}>
+                            {feedback}
+                        </div>
+                    )}
+
+                    <div className="match-container">
+                        <div className="match-column">
+                            <h3 style={{textAlign: 'center', marginBottom: '20px'}}>מילים באנגלית</h3>
+                            {words.map((item, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`match-item ${selected.word === idx ? 'selected' : ''} ${matched.includes(idx) ? 'matched' : ''}`}
+                                    onClick={() => {
+                                        if (!matched.includes(idx)) {
+                                            setSelected({...selected, word: idx});
+                                            speakWord(item.word);
+                                        }
+                                    }}
+                                >
+                                    {item.word}
+                                    <br />
+                                    <small className={`hebrew-text ${!showHebrew ? 'hide' : ''}`} style={{fontSize: '0.8em', opacity: 0.7}}>{item.hebrew}</small>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="match-column">
+                            <h3 style={{textAlign: 'center', marginBottom: '20px'}}>תמונות</h3>
+                            {shuffledImages.map((item, idx) => {
+                                const originalIdx = words.findIndex(w => w.word === item.word);
+                                return (
+                                    <div
+                                        key={idx}
+                                        className={`match-item ${selected.image === idx ? 'selected' : ''} ${matched.includes(originalIdx) ? 'matched' : ''}`}
+                                        onClick={() => !matched.includes(originalIdx) && setSelected({...selected, image: idx})}
+                                        style={{fontSize: '3em'}}
+                                    >
+                                        {item.emoji}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
